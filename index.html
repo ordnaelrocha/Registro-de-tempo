@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diário de Bordo - Operador de Máquinas</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-color: #ff9800; /* Laranja Industrial */
+            --bg-color: #f4f5f7;
+            --card-color: #ffffff;
+            --text-main: #263238;
+            --text-secondary: #546e7a;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Roboto', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            padding-bottom: 80px;
+        }
+
+        /* Header */
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 16px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            font-size: 18px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .header-actions button {
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            margin-left: 12px;
+        }
+
+        /* Container Principal */
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 16px;
+        }
+
+        .section-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            margin: 16px 0 8px 4px;
+            letter-spacing: 0.5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .btn-add-inline {
+            background: none;
+            border: none;
+            color: #e65100;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* Seção de Contadores */
+        .contadores-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .perfil-card {
+            background: var(--card-color);
+            padding: 16px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .perfil-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .perfil-titulo {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-main);
+        }
+
+        .contador-tempo {
+            font-size: 18px;
+            font-weight: 700;
+            color: #e65100;
+            margin: 2px 0;
+        }
+
+        .data-registro-info {
+            font-size: 12px;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .btn-perfil-action {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 4px;
+        }
+
+        /* Barra de Pesquisa */
+        .search-bar {
+            background: white;
+            display: flex;
+            align-items: center;
+            padding: 8px 16px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            margin-bottom: 16px;
+        }
+
+        .search-bar input {
+            border: none;
+            outline: none;
+            width: 100%;
+            margin-left: 12px;
+            font-size: 16px;
+        }
+
+        /* Modais */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 200;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: var(--card-color);
+            padding: 24px;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-content h2 {
+            margin-bottom: 20px;
+            font-size: 18px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+            font-weight: 500;
+        }
+
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cfd8dc;
+            border-radius: 4px;
+            font-size: 14px;
+            outline: none;
+            background: white;
+        }
+
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+            border-color: var(--primary-color);
+        }
+
+        .form-row-tempo {
+            display: flex;
+            gap: 12px;
+        }
+        .form-row-tempo .form-group {
+            flex: 1;
+        }
+
+        /* Área de duração da janta */
+        #containerDuracaoJanta {
+            background: #f1f8e9;
+            padding: 12px;
+            border-radius: 6px;
+            border: 1px solid #c5e1a5;
+            display: none;
+        }
+
+        .btn-group {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 24px;
+        }
+
+        .btn {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+            text-transform: uppercase;
+            font-size: 14px;
+        }
+
+        .btn-flat { background: transparent; color: var(--text-secondary); }
+        .btn-main { background: var(--primary-color); color: white; }
+
+        /* Lista de Cards */
+        .card-lista {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .card {
+            background: var(--card-color);
+            padding: 16px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            position: relative;
+        }
+
+        .card .tag {
+            position: absolute;
+            top: 16px; right: 16px;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .tag-default { background: #fff3e0; color: #e65100; }
+        .tag-ponto { background: #e3f2fd; color: #0d47a1; }
+        .tag-janta { background: #f3e5f5; color: #4a148c; }
+
+        /* Container das tags de tempo inline */
+        .tags-tempo-wrapper {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        /* TAG DE HORÁRIO PADRÃO */
+        .tag-horario {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: #eceff1;
+            color: #37474f;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            border: 1px solid #cfd8dc;
+        }
+
+        /* TAG DE RETORNO DA JANTA COMPLEMENTAR */
+        .tag-retorno {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            border: 1px solid #a5d6a7;
+        }
+
+        .card h3 {
+            font-size: 16px;
+            margin-bottom: 8px;
+            padding-right: 140px;
+            color: #263238;
+        }
+
+        .card .detalhes {
+            font-size: 14px;
+            white-space: pre-line;
+            color: #37474f;
+            line-height: 1.5;
+            background: #fafafa;
+            padding: 10px;
+            border-radius: 4px;
+        }
+
+        .card-actions {
+            margin-top: 12px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 16px;
+        }
+
+        .btn-action-card {
+            background: none;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            font-size: 13px;
+            font-weight: 500;
+        }
+        .btn-edit-card { color: #0288d1; }
+        .btn-delete-card { color: #d32f2f; }
+
+        .lista-gerenciável {
+            max-height: 150px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            padding: 8px;
+            border-radius: 4px;
+            margin-top: 8px;
+        }
+        .item-gerenciável {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 0;
+            font-size: 14px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .fab {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background-color: var(--primary-color);
+            color: white;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            cursor: pointer;
+            border: none;
+            z-index: 99;
+        }
+
+        #fileInput { display: none; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1><i class="material-icons">build</i> Diário de Operação</h1>
+        <div class="header-actions">
+            <button onclick="abrirModalFuncionalidades()" title="Gerenciar Funcionalidades/Máquinas"><i class="material-icons">settings</i></button>
+            <button onclick="exportarBackup()" title="Exportar Backup"><i class="material-icons">cloud_download</i></button>
+            <button onclick="document.getElementById('fileInput').click()" title="Importar Backup"><i class="material-icons">cloud_upload</i></button>
+        </div>
+    </header>
+
+    <input type="file" id="fileInput" accept=".json" onchange="importarBackup(event)">
+
+    <div class="container">
+        
+        <div class="section-title">
+            <span>Prazos e Tempo de Empresa</span>
+            <button class="btn-add-inline" onclick="abrirModalContador()">
+                <i class="material-icons" style="font-size: 16px;">add_circle</i> Monitorar Data
+            </button>
+        </div>
+
+        <div class="contadores-container" id="containerContadores"></div>
+
+        <div class="section-title">Registros de Atividades e Máquinas</div>
+
+        <div class="search-bar">
+            <i class="material-icons" style="color: var(--text-secondary);">search</i>
+            <input type="text" id="search" placeholder="Buscar registros..." oninput="renderizarRegistros()">
+        </div>
+
+        <div class="card-lista" id="listaRegistros"></div>
+    </div>
+
+    <button class="fab" onclick="abrirModalRegistro()" title="Registrar Atividade">
+        <i class="material-icons" style="font-size: 28px;">add_task</i>
+    </button>
+
+    <div class="modal" id="modalRegistro">
+        <div class="modal-content">
+            <h2 id="tituloModalRegistro">Novo Registro</h2>
+            <form id="formServico" onsubmit="salvarRegistro(event)">
+                <input type="hidden" id="registroId">
+                
+                <div class="form-group">
+                    <label>Selecione o Tipo/Máquina</label>
+                    <select id="categoria" required onchange="ajustarCamposPadrao()">
+                        </select>
+                </div>
+
+                <div class="form-row-tempo">
+                    <div class="form-group">
+                        <label>Data do Registro</label>
+                        <input type="date" id="registroData" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Horário do Registro</label>
+                        <input type="time" id="registroHora" required>
+                    </div>
+                </div>
+
+                <div class="form-group" id="containerDuracaoJanta">
+                    <label style="color: #33691e; font-weight: bold;">Tempo de Duração do Intervalo (Horas:Minutos)</label>
+                    <input type="time" id="duracaoJanta" value="01:00">
+                </div>
+
+                <div class="form-group">
+                    <label>Resumo / Título</label>
+                    <input type="text" id="titulo" required placeholder="Ex: Entrada do Turno, Manutenção preventiva">
+                </div>
+
+                <div class="form-group">
+                    <label>Detalhes / Ocorrências</label>
+                    <textarea id="detalhes" rows="4" placeholder="Escreva aqui observações adicionais ou o que aconteceu..."></textarea>
+                </div>
+
+                <div class="btn-group">
+                    <button type="button" class="btn btn-flat" onclick="fecharModalRegistro()">Cancelar</button>
+                    <button type="submit" class="btn btn-main">Confirmar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal" id="modalFuncionalidades">
+        <div class="modal-content">
+            <h2>Gerenciar Funcionalidades (Categorias)</h2>
+            <div class="form-group" style="margin-top: 12px;">
+                <label>Adicionar Nova Categoria/Máquina</label>
+                <div style="display: flex; gap: 8px;">
+                    <input type="text" id="novaCategoriaNome" placeholder="Ex: Horas Extras, Robô de Carga">
+                    <button type="button" class="btn btn-main" onclick="adicionarNovaCategoria()">+ Add</button>
+                </div>
+            </div>
+            <label style="font-size: 12px; color: var(--text-secondary); font-weight: 500;">Categorias Ativas:</label>
+            <div class="lista-gerenciável" id="listaCategoriasGerenciador"></div>
+            <div class="btn-group">
+                <button type="button" class="btn btn-main" onclick="fecharModalFuncionalidades()">Fechar</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="modalContador">
+        <div class="modal-content">
+            <h2 id="tituloModalContador">Monitorar Nova Data</h2>
+            <form id="formContador" onsubmit="salvarContador(event)">
+                <input type="hidden" id="contadorId">
+                <div class="form-group">
+                    <label>Nome do Marcador</label>
+                    <input type="text" id="nomeContador" required placeholder="Ex: Entrada na Empresa">
+                </div>
+                <div class="form-group">
+                    <label>Selecione a Data</label>
+                    <input type="date" id="dataContador" required>
+                </div>
+                <div class="btn-group">
+                    <button type="button" class="btn btn-flat" onclick="fecharModalContador()">Cancelar</button>
+                    <button type="submit" class="btn btn-main">Salvar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let registros = JSON.parse(localStorage.getItem('op_registros')) || [];
+        let contadores = JSON.parse(localStorage.getItem('op_contadores')) || [];
+        
+        let categoriasPadrao = ["Patola", "Duplada", "Empilhadeira Embarcada", "Batida de Ponto", "Horário de Janta", "Férias", "Manutenção", "Outros"];
+        let categorias = JSON.parse(localStorage.getItem('op_categorias')) || categoriasPadrao;
+
+        // --- GERENCIADOR DE FUNCIONALIDADES ---
+        function atualizarSelectCategorias() {
+            const select = document.getElementById('categoria');
+            select.innerHTML = '';
+            categorias.forEach(cat => {
+                const opt = document.createElement('option');
+                opt.value = cat;
+                opt.innerText = cat;
+                select.appendChild(opt);
+            });
+        }
+
+        function abrirModalFuncionalidades() {
+            document.getElementById('modalFuncionalidades').style.display = 'flex';
+            renderizarGerenciadorCategorias();
+        }
+
+        function fecharModalFuncionalidades() {
+            document.getElementById('modalFuncionalidades').style.display = 'none';
+            atualizarSelectCategorias();
+        }
+
+        function adicionarNovaCategoria() {
+            const input = document.getElementById('novaCategoriaNome');
+            const nome = input.value.trim();
+            if(!nome) return;
+            if(categorias.includes(nome)) {
+                alert("Essa funcionalidade já existe.");
+                return;
+            }
+            categorias.push(nome);
+            localStorage.setItem('op_categorias', JSON.stringify(categorias));
+            input.value = '';
+            renderizarGerenciadorCategorias();
+        }
+
+        function apagarCategoria(nome) {
+            if(confirm(`Deseja apagar a funcionalidade "${nome}"?`)) {
+                categorias = categorias.filter(c => c !== nome);
+                localStorage.setItem('op_categorias', JSON.stringify(categorias));
+                renderizarGerenciadorCategorias();
+            }
+        }
+
+        function renderizarGerenciadorCategorias() {
+            const container = document.getElementById('listaCategoriasGerenciador');
+            container.innerHTML = '';
+            categorias.forEach(cat => {
+                const item = document.createElement('div');
+                item.className = 'item-gerenciável';
+                item.innerHTML = `
+                    <span>${cat}</span>
+                    <button class="btn-perfil-action" onclick="apagarCategoria('${cat}')"><i class="material-icons" style="font-size:18px; color:#d32f2f;">delete_outline</i></button>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        // --- CONTROLE DE REGISTROS ---
+        function ajustarCamposPadrao() {
+            const categoria = document.getElementById('categoria').value;
+            const tituloInput = document.getElementById('titulo');
+            const idEdicao = document.getElementById('registroId').value;
+            const containerJanta = document.getElementById('containerDuracaoJanta');
+            
+            // Exibe o configurador de tempo somente se for refeição
+            if (categoria === "Horário de Janta") {
+                containerJanta.style.display = 'block';
+            } else {
+                containerJanta.style.display = 'none';
+            }
+
+            if (!idEdicao) {
+                if (categoria === "Batida de Ponto") {
+                    tituloInput.value = "Registro de Ponto";
+                } else if (categoria === "Horário de Janta") {
+                    tituloInput.value = "Saída para Janta";
+                } else {
+                    tituloInput.value = "";
+                }
+            }
+        }
+
+        function injetarTempoAtualFormulario() {
+            const agora = new Date();
+            const ano = agora.getFullYear();
+            const mes = String(agora.getMonth() + 1).padStart(2, '0');
+            const dia = String(agora.getDate()).padStart(2, '0');
+            const hora = String(agora.getHours()).padStart(2, '0');
+            const minuto = String(agora.getMinutes()).padStart(2, '0');
+
+            document.getElementById('registroData').value = `${ano}-${mes}-${dia}`;
+            document.getElementById('registroHora').value = `${hora}:${minuto}`;
+        }
+
+        function abrirModalRegistro(id = null) { 
+            atualizarSelectCategorias();
+            const form = document.getElementById('formServico');
+            form.reset();
+
+            if(id) {
+                document.getElementById('tituloModalRegistro').innerText = "Editar Registro";
+                const r = registros.find(reg => reg.id === id);
+                document.getElementById('registroId').value = r.id;
+                document.getElementById('categoria').value = r.categoria;
+                document.getElementById('titulo').value = r.titulo;
+                document.getElementById('detalhes').value = r.detalhes === "Horário registrado sem observações adicionais." ? "" : r.detalhes;
+                document.getElementById('duracaoJanta').value = r.duracaoJanta || "01:00";
+                
+                if(r.dataIso && r.horaIso) {
+                    document.getElementById('registroData').value = r.dataIso;
+                    document.getElementById('registroHora').value = r.horaIso;
+                } else {
+                    injetarTempoAtualFormulario();
+                }
+            } else {
+                document.getElementById('tituloModalRegistro').innerText = "Novo Registro";
+                document.getElementById('registroId').value = "";
+                injetarTempoAtualFormulario();
+            }
+            ajustarCamposPadrao();
+            document.getElementById('modalRegistro').style.display = 'flex'; 
+        }
+        
+        function fecharModalRegistro() { 
+            document.getElementById('modalRegistro').style.display = 'none'; 
+            document.getElementById('formServico').reset(); 
+        }
+
+        // Função interna matemática para calcular o retorno
+        function calcularHoraRetorno(horaSaida, duracao) {
+            const [hSaida, mSaida] = horaSaida.split(':').map(Number);
+            const [hDuracao, mDuracao] = duracao.split(':').map(Number);
+            
+            let minutosTotais = mSaida + mDuracao;
+            let horasTotais = hSaida + hDuracao;
+
+            if (minutosTotais >= 60) {
+                horasTotais += Math.floor(minutosTotais / 60);
+                minutosTotais = minutosTotais % 60;
+            }
+            horasTotais = horasTotais % 24;
+
+            return `${String(horasTotais).padStart(2, '0')}:${String(minutosTotais).padStart(2, '0')}`;
+        }
+
+        function salvarRegistro(e) {
+            e.preventDefault();
+            
+            const idEdicao = document.getElementById('registroId').value;
+            const categoriaSelecionada = document.getElementById('categoria').value;
+            let detalhesTexto = document.getElementById('detalhes').value;
+            if(!detalhesTexto.trim()) {
+                detalhesTexto = "Horário registrado sem observações adicionais.";
+            }
+
+            const dataDigitada = document.getElementById('registroData').value;
+            const horaDigitada = document.getElementById('registroHora').value;
+            const duracaoJantaValor = document.getElementById('duracaoJanta').value;
+
+            const partesData = dataDigitada.split('-');
+            const dataExibicaoFormatada = `${partesData[2]}/${partesData[1]}/${partesData[0]} às ${horaDigitada}`;
+
+            // Calcula o retorno caso seja janta
+            let retornoCalculado = "";
+            if (categoriaSelecionada === "Horário de Janta") {
+                retornoCalculado = calcularHoraRetorno(horaDigitada, duracaoJantaValor);
+            }
+
+            if (idEdicao) {
+                registros = registros.map(r => r.id == idEdicao ? {
+                    ...r,
+                    titulo: document.getElementById('titulo').value,
+                    categoria: categoriaSelecionada,
+                    detalhes: detalhesTexto,
+                    dataExibicao: dataExibicaoFormatada,
+                    dataIso: dataDigitada,
+                    horaIso: horaDigitada,
+                    duracaoJanta: duracaoJantaValor,
+                    retornoJanta: retornoCalculado
+                } : r);
+            } else {
+                const novoRegistro = {
+                    id: Date.now(),
+                    titulo: document.getElementById('titulo').value,
+                    categoria: categoriaSelecionada,
+                    detalhes: detalhesTexto,
+                    dataExibicao: dataExibicaoFormatada,
+                    dataIso: dataDigitada,
+                    horaIso: horaDigitada,
+                    duracaoJanta: duracaoJantaValor,
+                    retornoJanta: retornoCalculado
+                };
+                registros.unshift(novoRegistro);
+            }
+
+            registros.sort((a, b) => {
+                const dataA = new Date(`${a.dataIso}T${a.horaIso}`);
+                const dataB = new Date(`${b.dataIso}T${b.horaIso}`);
+                return dataB - dataA;
+            });
+
+            atualizarLocalStorage();
+            renderizarRegistros();
+            fecharModalRegistro();
+        }
+
+        function deletarRegistro(id) {
+            if(confirm("Deseja apagar este registro?")) {
+                registros = registros.filter(r => r.id !== id);
+                atualizarLocalStorage();
+                renderizarRegistros();
+            }
+        }
+
+        function renderizarRegistros() {
+            const lista = document.getElementById('listaRegistros');
+            const busca = document.getElementById('search').value.toLowerCase();
+            lista.innerHTML = '';
+
+            const filtrados = registros.filter(r => 
+                r.titulo.toLowerCase().includes(busca) || 
+                r.categoria.toLowerCase().includes(busca) || 
+                r.detalhes.toLowerCase().includes(busca)
+            );
+
+            if(filtrados.length === 0) {
+                lista.innerHTML = `<p style="text-align:center; color:var(--text-secondary); margin-top:20px; font-size:14px;">Nenhum registro encontrado.</p>`;
+                return;
+            }
+
+            filtrados.forEach(r => {
+                let tagClass = "tag-default";
+                if(r.categoria === "Batida de Ponto") tagClass = "tag-ponto";
+                if(r.categoria === "Horário de Janta") tagClass = "tag-janta";
+
+                // Montagem da tag secundária de retorno se houver cálculo matemático salvo
+                let tagRetornoHtml = "";
+                if (r.categoria === "Horário de Janta" && r.retornoJanta) {
+                    tagRetornoHtml = `
+                        <div class="tag-retorno">
+                            <i class="material-icons" style="font-size:14px;">assignment_return</i>
+                            <span>Retorno: ${r.retornoJanta}</span>
+                        </div>
+                    `;
+                }
+
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                    <span class="tag ${tagClass}">${r.categoria}</span>
+                    <h3>${r.titulo}</h3>
+                    
+                    <div class="tags-tempo-wrapper">
+                        <div class="tag-horario">
+                            <i class="material-icons" style="font-size:14px;">watch_later</i>
+                            <span>${r.dataExibicao}</span>
+                        </div>
+                        ${tagRetornoHtml}
+                    </div>
+
+                    <div class="detalhes">${r.detalhes}</div>
+                    <div class="card-actions">
+                        <button class="btn-action-card btn-edit-card" onclick="abrirModalRegistro(${r.id})">
+                            <i class="material-icons" style="font-size:16px; margin-right:4px;">edit</i> Editar
+                        </button>
+                        <button class="btn-action-card btn-delete-card" onclick="deletarRegistro(${r.id})">
+                            <i class="material-icons" style="font-size:16px; margin-right:4px;">delete_outline</i> Excluir
+                        </button>
+                    </div>
+                `;
+                lista.appendChild(card);
+            });
+        }
+
+        // --- CONTADORES DE TEMPO ---
+        function abrirModalContador(id = null) {
+            const modal = document.getElementById('modalContador');
+            const tituloModal = document.getElementById('tituloModalContador');
+            
+            if (id) {
+                tituloModal.innerText = "Editar Marcador";
+                const item = contadores.find(c => c.id === id);
+                document.getElementById('contadorId').value = item.id;
+                document.getElementById('nomeContador').value = item.nome;
+                document.getElementById('dataContador').value = item.data;
+            } else {
+                tituloModal.innerText = "Monitorar Nova Data";
+                document.getElementById('formContador').reset();
+                document.getElementById('contadorId').value = "";
+            }
+            modal.style.display = 'flex';
+        }
+
+        function fecharModalContador() { document.getElementById('modalContador').style.display = 'none'; }
+
+        function salvarContador(e) {
+            e.preventDefault();
+            const id = document.getElementById('contadorId').value;
+            const nome = document.getElementById('nomeContador').value;
+            const data = document.getElementById('dataContador').value;
+
+            if (id) {
+                contadores = contadores.map(c => c.id == id ? { ...c, nome, data } : c);
+            } else {
+                contadores.push({ id: Date.now(), nome, data });
+            }
+
+            localStorage.setItem('op_contadores', JSON.stringify(contadores));
+            fecharModalContador();
+            renderizarContadores();
+        }
+
+        function excluirContador(id) {
+            if(confirm("Deseja remover este marcador?")) {
+                contadores = contadores.filter(c => c.id !== id);
+                localStorage.setItem('op_contadores', JSON.stringify(contadores));
+                renderizarContadores();
+            }
+        }
+
+        function calcularDiferencaTempo(dataString) {
+            const partes = dataString.split('-');
+            const dataInicio = new Date(partes[0], partes[1] - 1, partes[2]);
+            const dataAtual = new Date();
+
+            if (dataInicio > dataAtual) return { erro: true, texto: "Data no futuro!" };
+
+            let anos = dataAtual.getFullYear() - dataInicio.getFullYear();
+            let meses = dataAtual.getMonth() - dataInicio.getMonth();
+            let dias = dataAtual.getDate() - dataInicio.getDate();
+
+            if (dias < 0) {
+                meses--;
+                const ultimoDiaMesAnterior = new Date(dataAtual.getFullYear(), dataAtual.getMonth(), 0).getDate();
+                dias += ultimoDiaMesAnterior;
+            }
+
+            if (meses < 0) {
+                anos--;
+                meses += 12;
+            }
+
+            let resultadoTexto = "";
+            if (anos > 0) resultadoTexto += `${anos} ${anos === 1 ? 'ano' : 'anos'}, `;
+            if (meses > 0 || anos > 0) resultadoTexto += `${meses} ${meses === 1 ? 'mês' : 'meses'} e `;
+            resultadoTexto += `${dias} ${dias === 1 ? 'dia' : 'dias'}`;
+
+            return { erro: false, texto: resultadoTexto, dataBr: `${partes[2]}/${partes[1]}/${partes[0]}` };
+        }
+
+        function renderizarContadores() {
+            const container = document.getElementById('containerContadores');
+            container.innerHTML = '';
+
+            if (contadores.length === 0) {
+                container.innerHTML = `<p style="text-align:center; color:var(--text-secondary); font-size:12px; padding:12px; background:white; border-radius:8px; box-shadow:0 1px 3px rgba(0,0,0,0.1);">Nenhum marcador definido.</p>`;
+                return;
+            }
+
+            contadores.forEach(c => {
+                const tempo = calcularDiferencaTempo(c.data);
+                const card = document.createElement('div');
+                card.className = 'perfil-card';
+                card.innerHTML = `
+                    <div class="perfil-header">
+                        <span class="perfil-titulo"><b>${c.nome}</b></span>
+                        <div>
+                            <button class="btn-perfil-action" onclick="abrirModalContador(${c.id})"><i class="material-icons" style="font-size: 16px;">edit</i></button>
+                            <button class="btn-perfil-action" onclick="excluirContador(${c.id})"><i class="material-icons" style="font-size: 16px; color:#d32f2f;">delete</i></button>
+                        </div>
+                    </div>
+                    <div class="contador-tempo">${tempo.texto}</div>
+                    <div class="data-registro-info">
+                        <i class="material-icons" style="font-size: 13px;">event</i> 
+                        Desde: <b>${tempo.dataBr}</b>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function atualizarLocalStorage() {
+            localStorage.setItem('op_registros', JSON.stringify(registros));
+        }
+
+        // --- SISTEMA DE BACKUP ---
+        function exportarBackup() {
+            if(registros.length === 0 && contadores.length === 0) {
+                alert("Não há dados para exportar.");
+                return;
+            }
+            const pacote = { contadores, registros, categories: categorias };
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(pacote, null, 2));
+            const downloadAnchor = document.createElement('a');
+            downloadAnchor.setAttribute("href", dataStr);
+            downloadAnchor.setAttribute("download", `diario_operador_completo_${Date.now()}.json`);
+            document.body.appendChild(downloadAnchor);
+            downloadAnchor.click();
+            downloadAnchor.remove();
+        }
+
+        function importarBackup(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const dados = JSON.parse(e.target.result);
+                    if(confirm("Deseja mesclar estes dados com os registros atuais da tela?")) {
+                        if(dados.categorias || dados.categories) {
+                            const cats = dados.categorias || dados.categories;
+                            categorias = Array.from(new Set([...categorias, ...cats]));
+                            localStorage.setItem('op_categorias', JSON.stringify(categorias));
+                        }
+                        if(dados.contadores) {
+                            const idsC = new Set(contadores.map(c => c.id));
+                            dados.contadores.forEach(c => { if(!idsC.has(c.id)) contadores.push(c); });
+                            localStorage.setItem('op_contadores', JSON.stringify(contadores));
+                        }
+                        if(dados.registros) {
+                            const idsR = new Set(registros.map(r => r.id));
+                            dados.registros.forEach(r => { if(!idsR.has(r.id)) registros.push(r); });
+                            
+                            registros.sort((a, b) => {
+                                const dataA = new Date(`${a.dataIso || '2000-01-01'}T${a.horaIso || '00:00'}`);
+                                const dataB = new Date(`${b.dataIso || '2000-01-01'}T${b.horaIso || '00:00'}`);
+                                return dataB - dataA;
+                            });
+                            
+                            atualizarLocalStorage();
+                        }
+                        renderizarRegistros();
+                        renderizarContadores();
+                        atualizarSelectCategorias();
+                        alert("Dados importados com sucesso!");
+                    }
+                } catch (err) {
+                    alert("Arquivo de backup inválido.");
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // Inicialização
+        atualizarSelectCategorias();
+        renderizarRegistros();
+        renderizarContadores();
+    </script>
+</body>
+</html>
